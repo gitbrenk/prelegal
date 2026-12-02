@@ -1,0 +1,66 @@
+{
+  "source": "https://github.com/CommonPaper",
+  "license": "CC BY 4.0",
+  "templates": [
+    {
+      "name": "AI Addendum",
+      "description": "Common Paper standard AI Addendum. Supplements an existing agreement with terms that govern AI services, including use of customer data, AI outputs and model training.",
+      "filename": "templates/AI-Addendum.md"
+    },
+    {
+      "name": "Business Associate Agreement",
+      "description": "Common Paper standard Business Associate Agreement (BAA). Sets HIPAA obligations for a provider that handles protected health information (PHI) for a customer.",
+      "filename": "templates/BAA.md"
+    },
+    {
+      "name": "Cloud Service Agreement",
+      "description": "Common Paper standard Cloud Service Agreement (CSA). Standard terms for selling and buying SaaS or cloud software on subscription, used with a cover page and order forms.",
+      "filename": "templates/CSA.md"
+    },
+    {
+      "name": "Design Partner Agreement",
+      "description": "Common Paper standard Design Partner Agreement. Gives an early partner access to a product in development in exchange for feedback.",
+      "filename": "templates/design-partner-agreement.md"
+    },
+    {
+      "name": "Data Processing Agreement",
+      "description": "Common Paper Data Processing Agreement (DPA). Sets controller, processor and subprocessor obligations for handling personal data under data protection laws such as the GDPR.",
+      "filename": "templates/DPA.md"
+    },
+    {
+      "name": "Mutual Non-Disclosure Agreement (Standard Terms)",
+      "description": "Common Paper Mutual NDA standard terms. Governs how both parties may use and must protect confidential information they share with each other.",
+      "filename": "templates/Mutual-NDA.md"
+    },
+    {
+      "name": "Mutual Non-Disclosure Agreement (Cover Page)",
+      "description": "Cover page for the Common Paper Mutual NDA. Holds the deal-specific terms (parties, purpose, effective date, term, governing law) and the signature blocks, and brings in the Mutual NDA standard terms by reference.",
+      "filename": "templates/Mutual-NDA-coverpage.md"
+    },
+    {
+      "name": "Partnership Agreement",
+      "description": "Common Paper standard Partnership Agreement. Standard terms for business partnerships such as referral, reseller or co-marketing arrangements, with each party's obligations set out on the cover page.",
+      "filename": "templates/Partnership-Agreement.md"
+    },
+    {
+      "name": "Pilot Agreement",
+      "description": "Common Paper standard Pilot Agreement. Lets a customer evaluate a product for a limited pilot period before committing to a full purchase.",
+      "filename": "templates/Pilot-Agreement.md"
+    },
+    {
+      "name": "Professional Services Agreement",
+      "description": "Common Paper standard Professional Services Agreement (PSA). Standard terms for professional services and deliverables provided under statements of work (SOWs).",
+      "filename": "templates/psa.md"
+    },
+    {
+      "name": "Service Level Agreement",
+      "description": "Common Paper Service Level Agreement (SLA). Sets uptime targets, support response commitments and service credits for a cloud service.",
+      "filename": "templates/sla.md"
+    },
+    {
+      "name": "Software License Agreement",
+      "description": "Common Paper standard Software License Agreement. Standard terms for licensing software that the customer installs and runs itself (on-premise), used with a cover page and order forms.",
+      "filename": "templates/Software-License-Agreement.md"
+    }
+  ]
+}
