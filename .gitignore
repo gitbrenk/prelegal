@@ -107,3 +107,8 @@ desktop.ini
 # Claude Code (local-only settings)
 # =========================
 .claude/settings.local.json
+
+# =========================
+# Browser test output
+# =========================
+.playwright-mcp/
