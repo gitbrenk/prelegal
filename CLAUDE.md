@@ -8,7 +8,15 @@ The available documents are covered in the catalog.json file in the project root
 
 @catalog.json
 
-The current implementation supports all 11 document types via AI chat with full user authentication and document persistence.
+The goal is to support all 11 document types via AI chat, with full user authentication and document persistence. (The catalog lists 12 files because the Mutual NDA has a separate cover page.)
+
+## Current status
+
+So far the project has:
+- `templates/` and `catalog.json`: the Common Paper templates (PL-2).
+- `frontend/`: a Next.js prototype of a Mutual NDA creator (PL-3). The user fills in a form, sees a live preview and downloads a PDF generated in the browser. See `frontend/README.md`.
+
+There is no AI chat, backend, database, user authentication, document persistence, Docker setup or scripts/ folder yet.
 
 ## Development process
 
@@ -44,5 +52,6 @@ scripts/stop-linux.sh
 # Windows
 scripts/start-windows.ps1
 scripts/stop-windows.ps1
+```
 
 Backend available at http://localhost:8000
