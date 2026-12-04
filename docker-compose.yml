@@ -1,0 +1,22 @@
+services:
+  app:
+    build: .
+    image: prelegal
+    container_name: prelegal
+    ports:
+      # Host port: set PRELEGAL_PORT in .env if 8000 is taken.
+      - "${PRELEGAL_PORT:-8000}:8000"
+    env_file:
+      - path: .env
+        required: false
+    # No volume for /app/data: the SQLite database starts empty on every start.
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s

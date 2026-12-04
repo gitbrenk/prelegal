@@ -112,3 +112,6 @@ desktop.ini
 # Browser test output
 # =========================
 .playwright-mcp/
+
+# Backend SQLite data
+backend/data/

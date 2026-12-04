@@ -13,11 +13,12 @@ npm install
 npm run dev     # start the dev server at http://localhost:3000
 npm test        # run the unit tests (Vitest)
 npm run lint    # run ESLint
-npm run build   # build for production
-npm start       # serve the production build
+npm run build   # static export to out/
 ```
 
-`next build` must run in `frontend/`, with the repository's `templates/` folder next to it. The page is prerendered at build time, so the template is read then; `next start` doesn't need it.
+The app is a [static export](https://nextjs.org/docs/app/guides/static-exports) (`output: "export"`): `npm run build` writes plain HTML, CSS and JS to `out/`, and the FastAPI backend serves that folder at http://localhost:8000 (see [../backend/README.md](../backend/README.md)). There is no Next.js server in production, so features that need one (route handlers, server actions, dynamic rendering) are not available; API calls go to the backend under `/api`.
+
+`next build` must run in `frontend/`, with the repository's `templates/` folder next to it. The page is prerendered at build time, so the template is read then.
 
 ## How it works
 

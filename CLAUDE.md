@@ -14,9 +14,11 @@ The goal is to support all 11 document types via AI chat, with full user authent
 
 So far the project has:
 - `templates/` and `catalog.json`: the Common Paper templates (PL-2).
-- `frontend/`: a Next.js prototype of a Mutual NDA creator (PL-3). The user fills in a form, sees a live preview and downloads a PDF generated in the browser. See `frontend/README.md`.
+- `frontend/`: a Next.js Mutual NDA creator (PL-3), built as a static export (PL-4). The user fills in a form, sees a live preview and downloads a PDF generated in the browser. See `frontend/README.md`.
+- `backend/`: a FastAPI uv project (PL-4) that serves the static frontend and the API at http://localhost:8000. SQLite database, recreated on every start, with `users` and `sessions` tables. Sign up / sign in / sign out / me endpoints use an HttpOnly session cookie; there is no sign-in UI yet. See `backend/README.md`.
+- `Dockerfile`, `docker-compose.yml` and `scripts/` start/stop scripts (PL-4).
 
-There is no AI chat, backend, database, user authentication, document persistence, Docker setup or scripts/ folder yet.
+There is no AI chat, sign-in UI or document persistence yet.
 
 ## Development process
 
