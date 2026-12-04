@@ -27,8 +27,8 @@ The app runs at http://localhost:8000 (if that port is taken, set `PRELEGAL_PORT
 
 ## Project layout
 
-- `templates/`: Common Paper legal agreement templates (CC BY 4.0), listed in `catalog.json`.
-- `frontend/`: the Next.js web app, built as a static export. It currently has the Mutual NDA creator, driven by an AI chat. See [frontend/README.md](frontend/README.md).
+- `templates/`: Common Paper legal agreement templates (CC BY 4.0), listed in `catalog.json`, and `documents.json`: the 11 documents the app can draft and their key terms, shared by the frontend and the backend.
+- `frontend/`: the Next.js web app, built as a static export: an AI chat that drafts any of the 11 documents, with a live preview and PDF download. See [frontend/README.md](frontend/README.md).
 - `backend/`: the FastAPI app: API (health, sign up and sign in, AI chat) and serving the frontend. See [backend/README.md](backend/README.md).
 - `scripts/`: start and stop scripts.
 - `Dockerfile`, `docker-compose.yml`: the container build.

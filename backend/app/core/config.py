@@ -28,6 +28,8 @@ class Settings(BaseSettings):
     database_path: Path = BACKEND_DIR / "data" / "prelegal.db"
     # The static frontend build (`next build` output). Not served if missing.
     static_dir: Path = BACKEND_DIR.parent / "frontend" / "out"
+    # The catalog of documents the AI chat can draft (shared with the frontend).
+    documents_path: Path = BACKEND_DIR.parent / "templates" / "documents.json"
 
     session_cookie_name: str = "prelegal_session"
     session_max_age_seconds: int = 60 * 60 * 24 * 7

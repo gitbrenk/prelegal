@@ -9,6 +9,7 @@ from fastapi.staticfiles import StaticFiles
 from app.api import auth, chat, health
 from app.core.config import Settings, get_settings
 from app.core.db import create_db_engine, reset_database
+from app.services.documents import Catalog
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -23,6 +24,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         engine.dispose()
 
     app = FastAPI(title="Prelegal", lifespan=lifespan)
+    # Loaded up front, so a missing or invalid catalog stops the app from starting.
+    app.state.catalog = Catalog.load(settings.documents_path)
     app.dependency_overrides[get_settings] = lambda: settings
     app.include_router(health.router)
     app.include_router(auth.router)

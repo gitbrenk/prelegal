@@ -33,14 +33,19 @@ Sign-in sets an HttpOnly, SameSite=Lax session cookie (`prelegal_session`). The 
 
 ### AI chat
 
-`POST /api/chat` takes `{messages, fields, today}`:
+`POST /api/chat` takes `{messages, documentId, fields, today}`:
 - the conversation so far (`user` and `assistant` messages, at most 60, each up to 4,000 characters, ending with a user message);
-- the current Mutual NDA fields (purpose and modifications up to 4,000 characters, other text up to 500);
+- the chosen document's id from `templates/documents.json`, or `null` before one is chosen (422 for an unknown id);
+- the current field values, as text keyed by field key (at most 60, each up to 4,000 characters);
 - the user's local date (`YYYY-MM-DD`).
 
-The fields are sent to the model as a separate data message, not as part of the system prompt. It returns `{reply, fields}`: the assistant's next message and the fields with the user's answers applied. The server keeps no chat state.
+Messages and field values together may be at most 30,000 characters, as every request goes to the paid LLM; the frontend drops the oldest messages to stay within it. There is no rate limit yet.
 
-The call goes through LiteLLM and OpenRouter to `gpt-oss-120b` on Cerebras only (`allow_fallbacks: false`), with the fields as a Structured Output. The field model is flat, without unions, so that strict structured outputs accept it: each term is a number of years (clamped to 1–99), or `null` for "until terminated" or "in perpetuity". The endpoint is open to everyone for now, as there is no sign-in UI yet.
+It returns `{reply, documentId, fields}`: the assistant's next message, the document (which the assistant may have chosen or changed) and the full set of fields with the user's answers applied. The server keeps no chat state.
+
+The catalog (`templates/documents.json`) lists the 11 documents, their party roles and their key terms. Every document also has the party fields `party1Company`, `party1Name`, `party1Title`, `party1NoticeAddress` and the same for `party2`. When the document changes, values with the same key carry over and the rest start from the document's defaults.
+
+The call goes through LiteLLM and OpenRouter to `gpt-oss-120b` on Cerebras only (`allow_fallbacks: false`). The prompt lists every document and its field keys, so the assistant can choose a document, offer the closest one for an unsupported request, and fill fields in the same turn. The current fields go to the model as a separate data message, not in the system prompt. Its Structured Output is `{reply, documentId, updates: [{key, value}]}`: flat and union-free, as strict structured outputs require. The server ignores unknown documents and fields. The endpoint is open to everyone for now, as there is no sign-in UI yet.
 
 ## Layout
 
@@ -59,6 +64,7 @@ The call goes through LiteLLM and OpenRouter to `gpt-oss-120b` on Cerebras only 
 | `PRELEGAL_STATIC_DIR` | `frontend/out` |
 | `PRELEGAL_SESSION_MAX_AGE_SECONDS` | `604800` (7 days) |
 | `PRELEGAL_COOKIE_SECURE` | `false` (set `true` behind HTTPS) |
+| `PRELEGAL_DOCUMENTS_PATH` | `templates/documents.json` |
 | `OPENROUTER_API_KEY` | none; the chat returns 503 without it |
 | `OPENROUTER_MODEL` | `openai/gpt-oss-120b` |
 

@@ -2,16 +2,17 @@
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { GREETING, toApiFields } from "@/lib/chat";
-import { defaultFormData, type NdaFormData } from "@/lib/nda";
+import { GREETING, type ChatState } from "@/lib/chat";
 import { jsonResponse } from "@/test/http";
-import { NdaChat } from "./NdaChat";
+import { Chat } from "./Chat";
+
+const START: ChatState = { documentId: null, fields: {} };
 
 function setup(response: Response | Promise<Response>) {
   const fetchMock = vi.fn<typeof fetch>(() => Promise.resolve(response));
   vi.stubGlobal("fetch", fetchMock);
-  const onChange = vi.fn<(data: NdaFormData) => void>();
-  render(<NdaChat data={defaultFormData()} onChange={onChange} />);
+  const onChange = vi.fn<(state: ChatState) => void>();
+  render(<Chat state={START} onChange={onChange} />);
   return { fetchMock, onChange, user: userEvent.setup() };
 }
 
@@ -20,29 +21,32 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("NdaChat", () => {
+describe("Chat", () => {
   it("starts with the greeting", () => {
     setup(jsonResponse({}));
     expect(screen.getByText(GREETING.content)).toBeTruthy();
   });
 
-  it("sends a message, shows the reply and passes on the updated fields", async () => {
-    const fields = {
-      ...toApiFields(defaultFormData()),
-      party1: { company: "Acme Inc", name: "", title: "", noticeAddress: "" },
-    };
+  it("sends a message, shows the reply and passes on the new document and fields", async () => {
     const { fetchMock, onChange, user } = setup(
-      jsonResponse({ reply: "Who signs for Acme?", fields }),
+      jsonResponse({
+        reply: "A Mutual NDA it is. Who signs for Acme?",
+        documentId: "mutual-nda",
+        fields: { party1Company: "Acme Inc" },
+      }),
     );
 
-    await user.type(screen.getByLabelText("Message"), "Acme Inc and Globex{Enter}");
+    await user.type(screen.getByLabelText("Message"), "An NDA with Acme Inc{Enter}");
 
-    expect(await screen.findByText("Who signs for Acme?")).toBeTruthy();
-    expect(screen.getByText("Acme Inc and Globex")).toBeTruthy();
-    expect(onChange).toHaveBeenCalledOnce();
-    expect(onChange.mock.calls[0][0].party1.company).toBe("Acme Inc");
+    expect(await screen.findByText("A Mutual NDA it is. Who signs for Acme?")).toBeTruthy();
+    expect(screen.getByText("An NDA with Acme Inc")).toBeTruthy();
+    expect(onChange).toHaveBeenCalledWith({
+      documentId: "mutual-nda",
+      fields: { party1Company: "Acme Inc" },
+    });
     const body = JSON.parse(String(fetchMock.mock.calls[0][1]?.body));
-    expect(body.messages).toEqual([GREETING, { role: "user", content: "Acme Inc and Globex" }]);
+    expect(body.messages).toEqual([GREETING, { role: "user", content: "An NDA with Acme Inc" }]);
+    expect(body.documentId).toBeNull();
     expect((screen.getByLabelText("Message") as HTMLTextAreaElement).value).toBe("");
   });
 

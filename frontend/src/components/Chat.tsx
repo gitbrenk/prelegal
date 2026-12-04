@@ -1,8 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
-import { GREETING, MAX_MESSAGE_LENGTH, sendChat, type ChatMessage } from "@/lib/chat";
-import type { NdaFormData } from "@/lib/nda";
+import {
+  GREETING,
+  MAX_MESSAGE_LENGTH,
+  sendChat,
+  type ChatMessage,
+  type ChatState,
+} from "@/lib/chat";
 
 function Bubble({ message }: { message: ChatMessage }) {
   const fromUser = message.role === "user";
@@ -21,15 +26,19 @@ function Bubble({ message }: { message: ChatMessage }) {
 }
 
 /**
- * A chat with the AI assistant, which asks about the NDA and fills in the
- * fields from the answers. Each reply's updated fields go to `onChange`.
+ * A chat with the AI assistant, which finds out which document the user needs
+ * and fills in its fields from the answers. Each reply's document and fields
+ * go to `onChange`. `onSendingChange` reports when a reply is pending, so the
+ * page can stop other changes to the state that the reply would overwrite.
  */
-export function NdaChat({
-  data,
+export function Chat({
+  state,
   onChange,
+  onSendingChange,
 }: {
-  data: NdaFormData;
-  onChange: (data: NdaFormData) => void;
+  state: ChatState;
+  onChange: (state: ChatState) => void;
+  onSendingChange?: (sending: boolean) => void;
 }) {
   const [messages, setMessages] = useState<ChatMessage[]>([GREETING]);
   const [input, setInput] = useState("");
@@ -49,10 +58,11 @@ export function NdaChat({
     setInput("");
     setError(null);
     setSending(true);
+    onSendingChange?.(true);
     try {
-      const turn = await sendChat(conversation, data);
-      setMessages([...conversation, { role: "assistant", content: turn.reply }]);
-      onChange(turn.data);
+      const { reply, ...next } = await sendChat(conversation, state);
+      setMessages([...conversation, { role: "assistant", content: reply }]);
+      onChange(next);
     } catch (caught) {
       // Take the message back so the user can send it again, unless they
       // have started typing another one meanwhile.
@@ -61,6 +71,7 @@ export function NdaChat({
       setError(caught instanceof Error ? caught.message : "Something went wrong.");
     } finally {
       setSending(false);
+      onSendingChange?.(false);
     }
   }
 
