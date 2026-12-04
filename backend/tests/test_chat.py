@@ -126,6 +126,18 @@ async def test_ignores_unknown_documents_and_fields(
     assert body["fields"]["governingLaw"] == "Ohio"
 
 
+async def test_ignores_placeholder_values(
+    client: AsyncClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    install_llm(monkeypatch, turn("Ok.", None, party1Name=" [Your Name] ", party2Name="Ann Lee"))
+    body = request_body("x", "mutual-nda", party1Name="Jo Smith")
+
+    fields = (await client.post("/api/chat", json=body)).json()["fields"]
+
+    assert fields["party1Name"] == "Jo Smith"
+    assert fields["party2Name"] == "Ann Lee"
+
+
 async def test_null_document_from_llm_keeps_the_current_one(
     client: AsyncClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:

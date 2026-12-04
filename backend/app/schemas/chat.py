@@ -73,7 +73,8 @@ class LlmTurn(CamelModel):
         description="The id of the document being drafted, or null if none is chosen yet."
     )
     updates: list[FieldUpdate] = Field(
-        description="Fields whose values changed this turn. Leave out unchanged fields."
+        description="Fields whose values the user gave or changed this turn. Leave out "
+        "unchanged fields and fields whose values the user has not given."
     )
 
 
