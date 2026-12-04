@@ -6,7 +6,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
-from app.api import auth, chat, health
+from app.api import auth, chat, drafts, health
 from app.core.config import Settings, get_settings
 from app.core.db import create_db_engine, reset_database
 from app.services.documents import Catalog
@@ -30,6 +30,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(health.router)
     app.include_router(auth.router)
     app.include_router(chat.router)
+    app.include_router(drafts.router)
 
     # Mounted last so the API routes above take precedence.
     if settings.static_dir.is_dir():

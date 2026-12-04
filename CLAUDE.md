@@ -14,15 +14,15 @@ The goal is to support all 11 document types via AI chat, with full user authent
 
 So far the project has:
 - `templates/` and `catalog.json`: the Common Paper templates (PL-2). `templates/documents.json` (PL-6) lists the 11 documents the app drafts, with their party roles and key-term fields; the frontend (at build time) and the backend both read it.
-- `frontend/`: a Next.js legal agreement drafter (PL-3, PL-5, PL-6). The user chats with an AI assistant, which picks the document (or offers the closest supported one) and fills in its fields; the user can also pick the document from a dropdown. Every document gets a generated cover page (key terms and signature block) followed by its standard terms. The user sees a live preview and downloads a PDF generated in the browser. Since PL-4 it is built as a static export. See `frontend/README.md`.
+- `frontend/`: a Next.js legal agreement drafter (PL-3, PL-5, PL-6, PL-7). Users sign up or sign in at `/login/`; `/` lists their saved documents (open, delete, new) and `/draft/?id=N` is the editor, which autosaves the document, its fields and the chat. The user chats with an AI assistant, which picks the document (or offers the closest supported one) and fills in its fields; the user can also pick the document from a dropdown. Every document gets a generated cover page (key terms and signature block) followed by its standard terms, and a disclaimer that it is a draft subject to legal review (in the app, the preview and every PDF page). The user sees a live preview and downloads a PDF generated in the browser. Since PL-4 it is built as a static export. See `frontend/README.md`.
 - `backend/`: a FastAPI uv project (PL-4) that serves the static frontend at `/` and the JSON API under `/api`. See `backend/README.md`.
-  - SQLite database, dropped and recreated on every start, with `users` and `sessions` tables.
-  - Endpoints: `GET /api/health`, `POST /api/auth/signup`, `/signin`, `/signout`, `GET /api/auth/me`, and `POST /api/chat` (PL-5).
-  - The chat is stateless: the browser sends the conversation, the chosen document and its fields, and gets back the reply, the document and the updated fields. It is open to everyone (no sign-in UI yet).
+  - SQLite database, dropped and recreated on every start, with `users`, `sessions` and `drafts` tables (so accounts and saved documents last until the app restarts).
+  - Endpoints: `GET /api/health`, `POST /api/auth/signup`, `/signin`, `/signout`, `GET /api/auth/me`, `POST /api/chat` (PL-5) and `/api/drafts` (PL-7: list, create, get, replace, delete the user's own drafts).
+  - The chat is stateless: the browser sends the conversation, the chosen document and its fields, and gets back the reply, the document and the updated fields. It and the drafts API need a signed-in user (401 otherwise).
   - Sessions use an HttpOnly cookie (`prelegal_session`); only a SHA-256 hash of the token is stored. Passwords are hashed with Argon2 (pwdlib).
 - `Dockerfile`, `docker-compose.yml` and start/stop scripts in `scripts/` (PL-4).
 
-There is no sign-in UI or document persistence yet. All 11 document types in the catalog are supported (the Mutual NDA cover page template is not used; its cover page is generated like the others).
+All 11 document types in the catalog are supported (the Mutual NDA cover page template is not used; its cover page is generated like the others).
 
 ## Development process
 
@@ -46,7 +46,7 @@ There is an OPENROUTER_API_KEY (and OPENROUTER_MODEL) in the .env file in the pr
 
 - **One Docker image** (multi-stage `Dockerfile`): Node 24 runs `next build` to produce the static export, uv installs the backend dependencies, and the runtime is a slim Python 3.13 image running uvicorn as a non-root user. The image serves the frontend from `/app/static`.
 - **Backend** in `backend/`: a uv project using FastAPI, SQLModel and pydantic-settings, laid out as `app/{core,api,models,schemas,services}`. Settings come from `PRELEGAL_*` env vars (`app/core/config.py`). Tests use pytest and httpx `AsyncClient`. Lint with ruff; type check with `mypy` (strict).
-- **Frontend** in `frontend/`: Next.js with `output: "export"`. There is no Next.js server in production, so don't use route handlers, server actions, dynamic rendering or PPR (`cacheComponents`). Server Components run only at build time. Call the backend under `/api` (same origin, so the session cookie is sent automatically). Uses npm.
+- **Frontend** in `frontend/`: Next.js with `output: "export"` and `trailingSlash: true` (pages are exported as `login/index.html` and so on, which the backend's static file server needs). Sign-in is checked in the browser (`AuthProvider` asks `/api/auth/me`); the API enforces it. Pages under `src/app/(app)/` need a signed-in user. Pages that read the URL's query (`useSearchParams`) must render inside `<Suspense>`. There is no Next.js server in production, so don't use route handlers, server actions, dynamic rendering or PPR (`cacheComponents`). Server Components run only at build time. Call the backend under `/api` (same origin, so the session cookie is sent automatically). Uses npm.
 - **Database**: SQLite, created from scratch each time the app starts (the container has no volume for it). It has a users table for sign up and sign in.
 - **Scripts** in `scripts/`. The start scripts check that Docker is installed and running, then run `docker compose up --build --detach --wait`. The stop scripts run `docker compose down`.
 

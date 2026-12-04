@@ -42,3 +42,18 @@ async def app(settings: Settings) -> AsyncIterator[FastAPI]:
 async def client(app: FastAPI) -> AsyncIterator[AsyncClient]:
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as http:
         yield http
+
+
+async def sign_up(client: AsyncClient, email: str = "ada@example.com") -> None:
+    """Sign up through the API; the client keeps the session cookie."""
+    response = await client.post(
+        "/api/auth/signup", json={"email": email, "password": "correct-horse"}
+    )
+    assert response.status_code == 201
+
+
+@pytest.fixture
+async def signed_in(client: AsyncClient) -> AsyncClient:
+    """The client, signed in as a new user."""
+    await sign_up(client)
+    return client

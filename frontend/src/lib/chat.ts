@@ -5,6 +5,7 @@
  */
 
 import { z } from "zod";
+import { apiFetch } from "./api";
 import type { Fields } from "./catalog";
 import { todayIso } from "./document";
 
@@ -49,42 +50,24 @@ const chatResponseSchema = z.object({
 
 export type ChatState = { documentId: string | null; fields: Fields };
 
-/** A failed chat turn, with a message fit to show the user. */
-export class ChatError extends Error {}
-
 /**
  * Send the conversation and the current state. Resolves to the assistant's
- * reply and the new state. Only the most recent messages are sent (see
- * `recentMessages`).
+ * reply and the new state; failures throw an `ApiError` with a message fit to
+ * show the user. Only the most recent messages are sent (see `recentMessages`).
  */
-export async function sendChat(
+export function sendChat(
   messages: ChatMessage[],
   state: ChatState,
 ): Promise<{ reply: string } & ChatState> {
-  let response: Response;
-  try {
-    response = await fetch("/api/chat", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        messages: recentMessages(messages, state.fields),
-        documentId: state.documentId,
-        fields: state.fields,
-        today: todayIso(),
-      }),
-    });
-  } catch {
-    throw new ChatError("Couldn’t reach Prelegal. Check your connection and try again.");
-  }
-  if (response.status === 503) {
-    throw new ChatError("The AI chat isn’t set up: OPENROUTER_API_KEY is missing.");
-  }
-  if (!response.ok) {
-    throw new ChatError("The AI assistant isn’t available right now. Please try again.");
-  }
-  const turn = chatResponseSchema.safeParse(await response.json().catch(() => null));
-  if (!turn.success) {
-    throw new ChatError("The AI assistant sent an unexpected answer. Please try again.");
-  }
-  return turn.data;
+  return apiFetch("/api/chat", chatResponseSchema, {
+    method: "POST",
+    body: {
+      messages: recentMessages(messages, state.fields),
+      documentId: state.documentId,
+      fields: state.fields,
+      today: todayIso(),
+    },
+    messages: { 503: "The AI chat isn’t set up: OPENROUTER_API_KEY is missing." },
+    fallback: "The AI assistant isn’t available right now. Please try again.",
+  });
 }

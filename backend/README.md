@@ -27,7 +27,14 @@ To serve the frontend from the dev server, build it first (`npm run build` in `.
 | POST | `/api/auth/signin` | Sign in. 401 on a wrong email or password. |
 | POST | `/api/auth/signout` | Sign out and clear the cookie. |
 | GET | `/api/auth/me` | The signed-in user, or 401. |
-| POST | `/api/chat` | One AI chat turn (below). 503 if `OPENROUTER_API_KEY` is not set, 502 if the AI call fails. |
+| POST | `/api/chat` | One AI chat turn (below). 401 if not signed in, 503 if `OPENROUTER_API_KEY` is not set, 502 if the AI call fails. |
+| GET | `/api/drafts` | The user's drafts, newest first: `[{id, documentId, title, updatedAt}]`. |
+| POST | `/api/drafts` | Save a new draft (`{documentId, fields, messages}`); 201 with the draft. |
+| GET | `/api/drafts/{id}` | One draft: `{id, documentId, title, fields, messages, createdAt, updatedAt}`. |
+| PUT | `/api/drafts/{id}` | Replace a draft (same body as POST). |
+| DELETE | `/api/drafts/{id}` | Delete a draft; 204. |
+
+The drafts endpoints need a signed-in user (401 otherwise) and only ever see that user's drafts: another user's draft is a 404. A user can have at most 100 drafts (409 for one more). A draft's fields are kept to its document's own (with defaults filled in), its messages are at most 200, messages and fields together at most 200,000 characters, and its title is made from the document and the companies (e.g. "Mutual NDA: Acme & Globex"). An unknown `documentId` is a 422.
 
 Sign-in sets an HttpOnly, SameSite=Lax session cookie (`prelegal_session`). The `sessions` table stores only a SHA-256 hash of the token. Passwords are hashed with Argon2 (pwdlib).
 
@@ -45,15 +52,15 @@ It returns `{reply, documentId, fields}`: the assistant's next message, the docu
 
 The catalog (`templates/documents.json`) lists the 11 documents, their party roles and their key terms. Every document also has the party fields `party1Company`, `party1Name`, `party1Title`, `party1NoticeAddress` and the same for `party2`. When the document changes, values with the same key carry over and the rest start from the document's defaults.
 
-The call goes through LiteLLM and OpenRouter to `gpt-oss-120b` on Cerebras only (`allow_fallbacks: false`). The prompt lists every document and its field keys, so the assistant can choose a document, offer the closest one for an unsupported request, and fill fields in the same turn. The current fields go to the model as a separate data message, not in the system prompt. Its Structured Output is `{reply, documentId, updates: [{key, value}]}`: flat and union-free, as strict structured outputs require. The server ignores unknown documents and fields. The endpoint is open to everyone for now, as there is no sign-in UI yet.
+The call goes through LiteLLM and OpenRouter to `gpt-oss-120b` on Cerebras only (`allow_fallbacks: false`). The prompt lists every document and its field keys, so the assistant can choose a document, offer the closest one for an unsupported request, and fill fields in the same turn. The current fields go to the model as a separate data message, not in the system prompt. Its Structured Output is `{reply, documentId, updates: [{key, value}]}`: flat and union-free, as strict structured outputs require. The server ignores unknown documents and fields.
 
 ## Layout
 
 - `app/main.py`: app factory, startup (database reset), routers and the static mount.
 - `app/core/`: settings (`PRELEGAL_*` env vars) and the database engine.
-- `app/models/`: SQLModel tables (`users`, `sessions`).
+- `app/models/`: SQLModel tables (`users`, `sessions`, `drafts`).
 - `app/schemas/`: request and response bodies.
-- `app/services/`: business logic (password hashing, sessions, the AI chat).
+- `app/services/`: business logic (password hashing, sessions, the AI chat, drafts).
 - `app/api/`: routers.
 
 ## Settings

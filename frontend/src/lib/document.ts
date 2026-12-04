@@ -7,6 +7,7 @@
  * Both the HTML preview and the PDF are drawn from it, so they always match.
  */
 
+import { DRAFT_DISCLAIMER } from "./disclaimer";
 import { partyKey, type Fields, type LoadedDocument, type PartySuffix } from "./catalog";
 import type { Clause, Run } from "./template";
 
@@ -25,6 +26,8 @@ export type RenderedDocument = {
   termsTitle: string;
   terms: Clause[];
   attribution: string;
+  /** That the document is a draft, subject to legal review. */
+  disclaimer: string;
 };
 
 const MONTHS = [
@@ -91,6 +94,7 @@ export function buildDocument({ spec, terms }: LoadedDocument, fields: Fields): 
     termsTitle: "Standard Terms",
     terms,
     attribution: `Based on the Common Paper ${spec.name} Standard Terms${url ? ` (${url})` : ""}, free to use under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).`,
+    disclaimer: DRAFT_DISCLAIMER,
   };
 }
 

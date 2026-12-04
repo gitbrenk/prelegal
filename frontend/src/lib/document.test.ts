@@ -56,6 +56,11 @@ describe("buildDocument", () => {
     );
   });
 
+  it("says it is a draft, subject to legal review", () => {
+    const doc = buildDocument(nda, fieldsForDocument(nda.spec, {}));
+    expect(doc.disclaimer).toMatch(/drafts and are subject to legal review/);
+  });
+
   it("starts the Mutual NDA from its defaults", () => {
     const ndaDoc = buildDocument(nda, fieldsForDocument(nda.spec, {}));
     const term = ndaDoc.keyTerms.find((t) => t.label === "MNDA Term");

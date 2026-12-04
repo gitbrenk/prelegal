@@ -17,9 +17,17 @@ MAX_MESSAGE_LENGTH = 4000
 MAX_FIELDS = 60
 MAX_FIELD_KEY_LENGTH = 60
 MAX_FIELD_LENGTH = 4000
-# Characters across all messages and field values. The endpoint is open and
-# every request is sent to the paid LLM, so its total size is capped too.
+# Characters across all messages and field values. Every request is sent to
+# the paid LLM, so its total size is capped too.
 MAX_REQUEST_TEXT = 30_000
+
+
+def check_fields(fields: dict[str, str]) -> dict[str, str]:
+    """Field keys and values are bounded, like everything else from the browser."""
+    for key, value in fields.items():
+        if len(key) > MAX_FIELD_KEY_LENGTH or len(value) > MAX_FIELD_LENGTH:
+            raise ValueError(f"field {key[:MAX_FIELD_KEY_LENGTH]!r} is too long")
+    return fields
 
 
 class CamelModel(BaseModel):
@@ -39,13 +47,7 @@ class ChatRequest(CamelModel):
     # The user's local date, so "today" means the same to the model as to the user.
     today: date
 
-    @field_validator("fields")
-    @classmethod
-    def _check_fields(cls, fields: dict[str, str]) -> dict[str, str]:
-        for key, value in fields.items():
-            if len(key) > MAX_FIELD_KEY_LENGTH or len(value) > MAX_FIELD_LENGTH:
-                raise ValueError(f"field {key[:MAX_FIELD_KEY_LENGTH]!r} is too long")
-        return fields
+    _check_fields = field_validator("fields")(check_fields)
 
     @model_validator(mode="after")
     def _check_conversation(self) -> Self:

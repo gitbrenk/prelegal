@@ -51,6 +51,9 @@ export function DocumentPreview({ doc }: { doc: RenderedDocument }) {
       className="space-y-6 bg-white px-10 py-12 font-serif text-[13px] leading-relaxed text-zinc-900 shadow-sm ring-1 ring-zinc-200"
     >
       <header className="space-y-3">
+        <p className="text-center font-sans text-[10px] font-semibold tracking-[0.2em] text-amber-700 uppercase">
+          Draft · Subject to legal review
+        </p>
         <h2 className="text-center text-xl font-bold">{doc.title}</h2>
         <p>
           <Runs runs={doc.intro} />
@@ -109,7 +112,10 @@ export function DocumentPreview({ doc }: { doc: RenderedDocument }) {
         </ol>
       </section>
 
-      <footer className="text-[11px] text-zinc-500">{doc.attribution}</footer>
+      <footer className="space-y-1 text-[11px] text-zinc-500">
+        <p>{doc.disclaimer}</p>
+        <p>{doc.attribution}</p>
+      </footer>
     </article>
   );
 }
