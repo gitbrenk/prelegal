@@ -59,8 +59,10 @@ above (for example the parties, dates, periods and governing law).
 - For each party, fill all four party fields the user gives: company, signatory \
 name, signatory title and notice address (an email or postal address given for \
 a party is its notice address).
-- Never invent names, companies, addresses or amounts. You may suggest typical \
-values, and use them once the user agrees.
+- Never invent names, companies, addresses, dates or amounts, and never fill a \
+field with a placeholder such as "[Your Name]": leave a field out of updates \
+until the user gives its value. You may suggest typical values, and use them \
+once the user agrees.
 - Write dates as YYYY-MM-DD.
 - Never mention field keys, ids or JSON to the user.
 - Write plain text: the chat does not show Markdown, so no asterisks or headings. \
@@ -119,6 +121,12 @@ def build_messages(
     ]
 
 
+def is_placeholder(value: str) -> bool:
+    """A stand-in for a missing value, like "[Your Name]", rather than a real one."""
+    value = value.strip()
+    return value.startswith("[") and value.endswith("]")
+
+
 def apply_turn(
     turn: LlmTurn, catalog: Catalog, document: DocumentSpec | None, fields: dict[str, str]
 ) -> ChatResponse:
@@ -126,13 +134,15 @@ def apply_turn(
 
     Unknown document ids and updates to fields the document does not have are
     ignored, so a careless model cannot add fields or break the document.
+    Placeholders such as "[Your Name]" are ignored too: the preview shows the
+    field as missing instead of as made-up text.
     """
     chosen = catalog.get(turn.document_id) or document
     if chosen is not document and chosen is not None:
         fields = fields_for_document(chosen, fields)
     fields = dict(fields)
     for update in turn.updates:
-        if update.key in fields:
+        if update.key in fields and not is_placeholder(update.value):
             fields[update.key] = update.value[:MAX_FIELD_LENGTH]
     return ChatResponse(reply=turn.reply, document_id=chosen.id if chosen else None, fields=fields)
 
