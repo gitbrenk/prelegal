@@ -1,4 +1,4 @@
-# Build and start Prelegal in Docker at http://localhost:8000.
+# Build and start Prelegal in Docker (http://localhost:8000 by default).
 # Native commands are checked through $LASTEXITCODE; 'Stop' would turn docker's
 # stderr output into terminating errors on Windows PowerShell 5.1.
 $ErrorActionPreference = 'Continue'
@@ -16,4 +16,5 @@ if ($LASTEXITCODE -ne 0) {
 
 docker compose up --build --detach --wait
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-Write-Host 'Prelegal is running at http://localhost:8000'
+$port = (docker compose port app 8000) -replace '.*:', ''
+Write-Host "Prelegal is running at http://localhost:$port"

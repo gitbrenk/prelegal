@@ -23,7 +23,7 @@ scripts/stop-linux.sh
 .\scripts\stop-windows.ps1
 ```
 
-The app runs at http://localhost:8000. It is one container: the frontend is built to static files and served by the FastAPI backend. The SQLite database is recreated empty every time the app starts.
+The app runs at http://localhost:8000 (if that port is taken, set `PRELEGAL_PORT` in `.env`, e.g. `PRELEGAL_PORT=8010`). It is one container: the frontend is built to static files and served by the FastAPI backend. The SQLite database is recreated empty every time the app starts.
 
 ## Project layout
 

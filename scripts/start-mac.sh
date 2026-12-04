@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build and start Prelegal in Docker at http://localhost:8000.
+# Build and start Prelegal in Docker (http://localhost:8000 by default).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -13,4 +13,5 @@ if ! docker info >/dev/null 2>&1; then
 fi
 
 docker compose up --build --detach --wait
-echo "Prelegal is running at http://localhost:8000"
+port="$(docker compose port app 8000)"
+echo "Prelegal is running at http://localhost:${port##*:}"
