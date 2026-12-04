@@ -27,10 +27,11 @@ All 11 document types in the catalog are supported (the Mutual NDA cover page te
 ## Development process
 
 When instructed to build a feature:
-1. Use your Atlassian tools to read the feature instructions from Jira
-2. Develop the feature - do not skip any step from the feature-dev 7 step process
-3. Thoroughly test the feature with unit tests and integration tests and fix any issues
-4. Submit a PR using your github tools. The GitHub MCP token cannot create pull requests on this repo (403) and `gh` is not installed, so push the branch and give the user the compare link (`https://github.com/gitbrenk/prelegal/pull/new/<branch>`) with a ready PR description.
+1. Always use the feature-dev plugin
+2. Use your Atlassian tools to read the feature instructions from Jira
+3. Develop the feature - do not skip any step from the feature-dev 7 step process
+4. Thoroughly test the feature with unit tests and integration tests and fix any issues
+5. Submit a PR using your github tools. The GitHub MCP token cannot create pull requests on this repo (403) and `gh` is not installed, so push the branch and give the user the compare link (`https://github.com/gitbrenk/prelegal/pull/new/<branch>`) with a ready PR description.
 
 ## AI design
 
