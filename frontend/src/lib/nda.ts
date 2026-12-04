@@ -82,8 +82,7 @@ const INLINE_FIELDS: ReadonlySet<CoverPageField> = new Set(["Governing Law", "Ju
 
 const STANDARD_TERMS_URL = "https://commonpaper.com/standards/mutual-nda/1.0";
 
-export const MIN_YEARS = 1;
-export const MAX_YEARS = 99;
+const MIN_YEARS = 1;
 
 export function defaultFormData(): NdaFormData {
   const party = (): Party => ({ name: "", title: "", company: "", noticeAddress: "" });

@@ -27,8 +27,20 @@ To serve the frontend from the dev server, build it first (`npm run build` in `.
 | POST | `/api/auth/signin` | Sign in. 401 on a wrong email or password. |
 | POST | `/api/auth/signout` | Sign out and clear the cookie. |
 | GET | `/api/auth/me` | The signed-in user, or 401. |
+| POST | `/api/chat` | One AI chat turn (below). 503 if `OPENROUTER_API_KEY` is not set, 502 if the AI call fails. |
 
 Sign-in sets an HttpOnly, SameSite=Lax session cookie (`prelegal_session`). The `sessions` table stores only a SHA-256 hash of the token. Passwords are hashed with Argon2 (pwdlib).
+
+### AI chat
+
+`POST /api/chat` takes `{messages, fields, today}`:
+- the conversation so far (`user` and `assistant` messages, at most 60, each up to 4,000 characters, ending with a user message);
+- the current Mutual NDA fields (purpose and modifications up to 4,000 characters, other text up to 500);
+- the user's local date (`YYYY-MM-DD`).
+
+The fields are sent to the model as a separate data message, not as part of the system prompt. It returns `{reply, fields}`: the assistant's next message and the fields with the user's answers applied. The server keeps no chat state.
+
+The call goes through LiteLLM and OpenRouter to `gpt-oss-120b` on Cerebras only (`allow_fallbacks: false`), with the fields as a Structured Output. The field model is flat, without unions, so that strict structured outputs accept it: each term is a number of years (clamped to 1–99), or `null` for "until terminated" or "in perpetuity". The endpoint is open to everyone for now, as there is no sign-in UI yet.
 
 ## Layout
 
@@ -36,7 +48,7 @@ Sign-in sets an HttpOnly, SameSite=Lax session cookie (`prelegal_session`). The 
 - `app/core/`: settings (`PRELEGAL_*` env vars) and the database engine.
 - `app/models/`: SQLModel tables (`users`, `sessions`).
 - `app/schemas/`: request and response bodies.
-- `app/services/`: business logic (password hashing, sessions).
+- `app/services/`: business logic (password hashing, sessions, the AI chat).
 - `app/api/`: routers.
 
 ## Settings
@@ -47,3 +59,7 @@ Sign-in sets an HttpOnly, SameSite=Lax session cookie (`prelegal_session`). The 
 | `PRELEGAL_STATIC_DIR` | `frontend/out` |
 | `PRELEGAL_SESSION_MAX_AGE_SECONDS` | `604800` (7 days) |
 | `PRELEGAL_COOKIE_SECURE` | `false` (set `true` behind HTTPS) |
+| `OPENROUTER_API_KEY` | none; the chat returns 503 without it |
+| `OPENROUTER_MODEL` | `openai/gpt-oss-120b` |
+
+Settings are also read from the repository's `.env` file, for runs outside Docker. Tests ignore `.env` and never call the real AI service.

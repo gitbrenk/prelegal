@@ -10,7 +10,7 @@ import {
   type NdaFormData,
   type TemplateTerm,
 } from "@/lib/nda";
-import { NdaForm } from "./NdaForm";
+import { NdaChat } from "./NdaChat";
 import { NdaPreview } from "./NdaPreview";
 
 const noSubscribe = () => () => {};
@@ -41,11 +41,11 @@ async function downloadPdf(doc: NdaDocument, filename: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-/** Form, live preview and PDF download for a Mutual NDA. */
+/** AI chat, live preview and PDF download for a Mutual NDA. */
 export function NdaCreator({ terms }: { terms: TemplateTerm[] }) {
   const today = useToday();
   const [form, setForm] = useState<NdaFormData>(defaultFormData);
-  // The date the user chose, kept apart from the rest of the form so that
+  // The date agreed in the chat, kept apart from the other fields so that
   // "not chosen yet" (use today) differs from "cleared" (leave blank).
   const [chosenDate, setChosenDate] = useState<string | null>(null);
   const [status, setStatus] = useState<"idle" | "working" | "error">("idle");
@@ -71,8 +71,8 @@ export function NdaCreator({ terms }: { terms: TemplateTerm[] }) {
 
   return (
     <div className="grid gap-8 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
-      <section aria-label="NDA details">
-        <NdaForm data={data} onChange={handleChange} />
+      <section aria-label="Chat with the assistant">
+        <NdaChat data={data} onChange={handleChange} />
       </section>
 
       <section aria-label="Preview" className="space-y-4">

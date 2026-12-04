@@ -1,0 +1,81 @@
+// @vitest-environment jsdom
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { GREETING, toApiFields } from "@/lib/chat";
+import { defaultFormData, type NdaFormData } from "@/lib/nda";
+import { jsonResponse } from "@/test/http";
+import { NdaChat } from "./NdaChat";
+
+function setup(response: Response | Promise<Response>) {
+  const fetchMock = vi.fn<typeof fetch>(() => Promise.resolve(response));
+  vi.stubGlobal("fetch", fetchMock);
+  const onChange = vi.fn<(data: NdaFormData) => void>();
+  render(<NdaChat data={defaultFormData()} onChange={onChange} />);
+  return { fetchMock, onChange, user: userEvent.setup() };
+}
+
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+
+describe("NdaChat", () => {
+  it("starts with the greeting", () => {
+    setup(jsonResponse({}));
+    expect(screen.getByText(GREETING.content)).toBeTruthy();
+  });
+
+  it("sends a message, shows the reply and passes on the updated fields", async () => {
+    const fields = {
+      ...toApiFields(defaultFormData()),
+      party1: { company: "Acme Inc", name: "", title: "", noticeAddress: "" },
+    };
+    const { fetchMock, onChange, user } = setup(
+      jsonResponse({ reply: "Who signs for Acme?", fields }),
+    );
+
+    await user.type(screen.getByLabelText("Message"), "Acme Inc and Globex{Enter}");
+
+    expect(await screen.findByText("Who signs for Acme?")).toBeTruthy();
+    expect(screen.getByText("Acme Inc and Globex")).toBeTruthy();
+    expect(onChange).toHaveBeenCalledOnce();
+    expect(onChange.mock.calls[0][0].party1.company).toBe("Acme Inc");
+    const body = JSON.parse(String(fetchMock.mock.calls[0][1]?.body));
+    expect(body.messages).toEqual([GREETING, { role: "user", content: "Acme Inc and Globex" }]);
+    expect((screen.getByLabelText("Message") as HTMLTextAreaElement).value).toBe("");
+  });
+
+  it("does not send an empty message", async () => {
+    const { fetchMock, user } = setup(jsonResponse({}));
+    await user.type(screen.getByLabelText("Message"), "   {Enter}");
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect((screen.getByRole("button", { name: "Send" }) as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it("shows an error and gives the message back when the chat fails", async () => {
+    const { onChange, user } = setup(jsonResponse({ detail: "down" }, 502));
+
+    await user.type(screen.getByLabelText("Message"), "Acme Inc{Enter}");
+
+    expect((await screen.findByRole("alert")).textContent).toMatch(/isn’t available/);
+    await waitFor(() =>
+      expect((screen.getByLabelText("Message") as HTMLTextAreaElement).value).toBe("Acme Inc"),
+    );
+    expect(screen.queryAllByText("Acme Inc", { selector: "p" })).toHaveLength(0);
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it("keeps a message typed while a failed request was pending", async () => {
+    let fail: (response: Response) => void = () => {};
+    const { user } = setup(new Promise<Response>((resolve) => (fail = resolve)));
+    const input = screen.getByLabelText("Message") as HTMLTextAreaElement;
+
+    await user.type(input, "Acme Inc{Enter}");
+    await user.type(input, "Globex Corp");
+    fail(jsonResponse({ detail: "down" }, 502));
+
+    await screen.findByRole("alert");
+    expect(input.value).toBe("Globex Corp");
+  });
+});

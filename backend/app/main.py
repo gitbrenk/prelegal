@@ -6,7 +6,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
-from app.api import auth, health
+from app.api import auth, chat, health
 from app.core.config import Settings, get_settings
 from app.core.db import create_db_engine, reset_database
 
@@ -26,6 +26,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.dependency_overrides[get_settings] = lambda: settings
     app.include_router(health.router)
     app.include_router(auth.router)
+    app.include_router(chat.router)
 
     # Mounted last so the API routes above take precedence.
     if settings.static_dir.is_dir():
