@@ -1,0 +1,244 @@
+{
+  "about": "The documents Prelegal can draft, read by the backend (AI chat) and the frontend (build time). Each has two parties and a list of key terms, shown on a generated cover page. Fields with the same key in different documents mean the same thing and carry over when the user switches document. Every document also has the party fields party1Company, party1Name, party1Title, party1NoticeAddress and the same for party2.",
+  "documents": [
+    {
+      "id": "mutual-nda",
+      "name": "Mutual Non-Disclosure Agreement",
+      "shortName": "Mutual NDA",
+      "description": "Both parties share confidential information, for example while exploring a business relationship, and agree how to use and protect it.",
+      "template": "Mutual-NDA.md",
+      "standardTermsUrl": "https://commonpaper.com/standards/mutual-nda/1.0",
+      "parties": ["Party 1", "Party 2"],
+      "fields": [
+        { "key": "purpose", "label": "Purpose", "description": "How Confidential Information may be used.", "default": "Evaluating whether to enter into a business relationship with the other party." },
+        { "key": "effectiveDate", "label": "Effective Date", "description": "When the agreement starts, as YYYY-MM-DD." },
+        { "key": "mndaTerm", "label": "MNDA Term", "description": "How long the MNDA lasts: e.g. 'Expires 1 year from the Effective Date.' or 'Continues until terminated in accordance with the terms of the MNDA.'", "default": "Expires 1 year from the Effective Date." },
+        { "key": "termOfConfidentiality", "label": "Term of Confidentiality", "description": "How long Confidential Information is protected: e.g. '1 year from the Effective Date, but in the case of trade secrets until Confidential Information is no longer considered a trade secret under applicable laws.' or 'In perpetuity.'", "default": "1 year from the Effective Date, but in the case of trade secrets until Confidential Information is no longer considered a trade secret under applicable laws." },
+        { "key": "governingLaw", "label": "Governing Law", "description": "The US state whose laws govern the agreement, e.g. Delaware." },
+        { "key": "jurisdiction", "label": "Jurisdiction", "description": "The courts that hear disputes, e.g. courts located in New Castle, DE." },
+        { "key": "modifications", "label": "MNDA Modifications", "description": "Changes to the standard terms; 'None.' if there are none.", "default": "None." }
+      ]
+    },
+    {
+      "id": "cloud-service-agreement",
+      "name": "Cloud Service Agreement",
+      "shortName": "CSA",
+      "description": "A provider sells a SaaS or cloud product to a customer on subscription.",
+      "template": "CSA.md",
+      "standardTermsUrl": "https://commonpaper.com/standards/cloud-service-agreement/3.0",
+      "parties": ["Provider", "Customer"],
+      "fields": [
+        { "key": "effectiveDate", "label": "Effective Date", "description": "When the framework terms start, as YYYY-MM-DD." },
+        { "key": "orderDate", "label": "Order Date", "description": "When the first order starts, as YYYY-MM-DD." },
+        { "key": "subscriptionPeriod", "label": "Subscription Period", "description": "How long each subscription lasts before it renews, e.g. 1 year." },
+        { "key": "nonRenewalNoticeDate", "label": "Non-Renewal Notice Date", "description": "How far before renewal a party must give notice to stop it, e.g. 30 days before the end of the Subscription Period." },
+        { "key": "fees", "label": "Fees", "description": "What the customer pays for the cloud service, e.g. $1,000 per month." },
+        { "key": "technicalSupport", "label": "Technical Support", "description": "The support the provider gives, e.g. email support on business days." },
+        { "key": "generalCapAmount", "label": "General Cap Amount", "description": "The cap on each party's total liability, e.g. the fees paid in the 12 months before the claim." },
+        { "key": "providerCoveredClaims", "label": "Provider Covered Claims", "description": "Third-party claims the provider indemnifies against, e.g. claims that the product infringes intellectual property rights." },
+        { "key": "customerCoveredClaims", "label": "Customer Covered Claims", "description": "Third-party claims the customer indemnifies against, e.g. claims arising from Customer Content." },
+        { "key": "dpa", "label": "DPA", "description": "Any data processing agreement between the parties, or 'None.'" },
+        { "key": "governingLaw", "label": "Governing Law", "description": "The jurisdiction whose laws govern the agreement, e.g. Delaware." },
+        { "key": "chosenCourts", "label": "Chosen Courts", "description": "The courts that hear disputes, e.g. state or federal courts in Wilmington, Delaware." }
+      ]
+    },
+    {
+      "id": "software-license-agreement",
+      "name": "Software License Agreement",
+      "shortName": "Software License",
+      "description": "A provider licenses software that the customer installs and runs on its own systems (on-premise).",
+      "template": "Software-License-Agreement.md",
+      "standardTermsUrl": "https://commonpaper.com/standards/software-license-agreement/1.1",
+      "parties": ["Provider", "Customer"],
+      "fields": [
+        { "key": "effectiveDate", "label": "Effective Date", "description": "When the framework terms start, as YYYY-MM-DD." },
+        { "key": "orderDate", "label": "Order Date", "description": "When the first order starts, as YYYY-MM-DD." },
+        { "key": "subscriptionPeriod", "label": "Subscription Period", "description": "How long each license term lasts before it renews, e.g. 1 year." },
+        { "key": "nonRenewalNoticeDate", "label": "Non-Renewal Notice Date", "description": "How far before renewal a party must give notice to stop it, e.g. 30 days before the end of the Subscription Period." },
+        { "key": "permittedUses", "label": "Permitted Uses", "description": "What the customer may use the software for, e.g. internal business purposes." },
+        { "key": "licenseLimits", "label": "License Limits", "description": "Limits on use, e.g. up to 50 users or 2 servers." },
+        { "key": "fees", "label": "Fees", "description": "What the customer pays for the license." },
+        { "key": "paymentProcess", "label": "Payment Process", "description": "How fees are paid, e.g. invoiced annually in advance, due within 30 days." },
+        { "key": "warrantyPeriod", "label": "Warranty Period", "description": "How long the provider warrants the software conforms to its documentation, e.g. 90 days from delivery." },
+        { "key": "deletionProcedure", "label": "Deletion Procedure", "description": "How the customer removes the software when the agreement ends." },
+        { "key": "additionalWarranties", "label": "Additional Warranties", "description": "Any extra warranties either party gives, or 'None.'" },
+        { "key": "generalCapAmount", "label": "General Cap Amount", "description": "The cap on each party's total liability, e.g. the fees paid in the 12 months before the claim." },
+        { "key": "increasedClaims", "label": "Increased Claims", "description": "Claims subject to the higher Increased Cap Amount, or 'None.'" },
+        { "key": "increasedCapAmount", "label": "Increased Cap Amount", "description": "The higher cap for Increased Claims, or 'Not applicable.'" },
+        { "key": "unlimitedClaims", "label": "Unlimited Claims", "description": "Claims with no liability cap, or 'None.'" },
+        { "key": "providerCoveredClaims", "label": "Provider Covered Claims", "description": "Third-party claims the provider indemnifies against, e.g. claims that the software infringes intellectual property rights." },
+        { "key": "customerCoveredClaims", "label": "Customer Covered Claims", "description": "Third-party claims the customer indemnifies against, e.g. claims arising from the customer's use of the software in breach of the agreement." },
+        { "key": "governingLaw", "label": "Governing Law", "description": "The jurisdiction whose laws govern the agreement, e.g. Delaware." },
+        { "key": "chosenCourts", "label": "Chosen Courts", "description": "The courts that hear disputes, e.g. state or federal courts in Wilmington, Delaware." }
+      ]
+    },
+    {
+      "id": "professional-services-agreement",
+      "name": "Professional Services Agreement",
+      "shortName": "PSA",
+      "description": "A provider performs professional services and delivers work product to a customer under statements of work (SOWs).",
+      "template": "psa.md",
+      "parties": ["Provider", "Customer"],
+      "fields": [
+        { "key": "effectiveDate", "label": "Effective Date", "description": "When the agreement starts, as YYYY-MM-DD." },
+        { "key": "deliverables", "label": "Deliverables", "description": "The services and work product the provider delivers under the first SOW." },
+        { "key": "sowTerm", "label": "SOW Term", "description": "How long the first SOW lasts, e.g. 3 months from the Effective Date." },
+        { "key": "fees", "label": "Fees", "description": "What the customer pays for the services, e.g. $20,000 fixed fee or $150 per hour." },
+        { "key": "paymentPeriod", "label": "Payment Period", "description": "How long the customer has to pay each invoice, e.g. 30 days." },
+        { "key": "rejectionPeriod", "label": "Rejection Period", "description": "How long the customer has to reject a deliverable, e.g. 10 business days." },
+        { "key": "resubmissionPeriod", "label": "Resubmission Period", "description": "How long the provider has to fix and resubmit a rejected deliverable, e.g. 10 business days." },
+        { "key": "timeOfAssignment", "label": "Time of Assignment", "description": "When ownership of deliverables passes to the customer, e.g. upon payment in full." },
+        { "key": "customerObligations", "label": "Customer Obligations", "description": "What the customer must do to support the work, or 'None.'" },
+        { "key": "customerPolicies", "label": "Customer Policies", "description": "Customer policies the provider must follow, or 'None.'" },
+        { "key": "securityPolicy", "label": "Security Policy", "description": "The security policy the provider must follow, or 'None.'" },
+        { "key": "insuranceMinimums", "label": "Insurance Minimums", "description": "Insurance each party must carry, or 'None.'" },
+        { "key": "additionalWarranties", "label": "Additional Warranties", "description": "Any extra warranties either party gives, or 'None.'" },
+        { "key": "generalCapAmount", "label": "General Cap Amount", "description": "The cap on each party's total liability, e.g. the fees paid under the SOW." },
+        { "key": "increasedClaims", "label": "Increased Claims", "description": "Claims subject to the higher Increased Cap Amount, or 'None.'" },
+        { "key": "increasedCapAmount", "label": "Increased Cap Amount", "description": "The higher cap for Increased Claims, or 'Not applicable.'" },
+        { "key": "unlimitedClaims", "label": "Unlimited Claims", "description": "Claims with no liability cap, or 'None.'" },
+        { "key": "providerCoveredClaims", "label": "Provider Covered Claims", "description": "Third-party claims the provider indemnifies against, e.g. claims that deliverables infringe intellectual property rights." },
+        { "key": "customerCoveredClaims", "label": "Customer Covered Claims", "description": "Third-party claims the customer indemnifies against, e.g. claims arising from materials the customer provides." },
+        { "key": "dpa", "label": "DPA", "description": "Any data processing agreement between the parties, or 'None.'" },
+        { "key": "governingLaw", "label": "Governing Law", "description": "The jurisdiction whose laws govern the agreement, e.g. Delaware." },
+        { "key": "chosenCourts", "label": "Chosen Courts", "description": "The courts that hear disputes, e.g. state or federal courts in Wilmington, Delaware." }
+      ]
+    },
+    {
+      "id": "pilot-agreement",
+      "name": "Pilot Agreement",
+      "shortName": "Pilot",
+      "description": "A customer tries a provider's product for a limited pilot period before deciding whether to buy it.",
+      "template": "Pilot-Agreement.md",
+      "standardTermsUrl": "https://commonpaper.com/standards/pilot-agreement/1.1",
+      "parties": ["Provider", "Customer"],
+      "fields": [
+        { "key": "effectiveDate", "label": "Effective Date", "description": "When the agreement starts, as YYYY-MM-DD." },
+        { "key": "pilotPeriod", "label": "Pilot Period", "description": "How long the pilot lasts, e.g. 60 days from the Effective Date." },
+        { "key": "fees", "label": "Fees", "description": "What the customer pays for the pilot, e.g. 'None (free pilot).'" },
+        { "key": "generalCapAmount", "label": "General Cap Amount", "description": "The cap on each party's total liability, e.g. $5,000." },
+        { "key": "governingLaw", "label": "Governing Law", "description": "The jurisdiction whose laws govern the agreement, e.g. Delaware." },
+        { "key": "chosenCourts", "label": "Chosen Courts", "description": "The courts that hear disputes, e.g. state or federal courts in Wilmington, Delaware." }
+      ]
+    },
+    {
+      "id": "design-partner-agreement",
+      "name": "Design Partner Agreement",
+      "shortName": "Design Partner",
+      "description": "An early partner gets access to a product still in development in exchange for feedback.",
+      "template": "design-partner-agreement.md",
+      "parties": ["Provider", "Partner"],
+      "fields": [
+        { "key": "effectiveDate", "label": "Effective Date", "description": "When the agreement starts, as YYYY-MM-DD." },
+        { "key": "term", "label": "Term", "description": "How long the agreement lasts, e.g. 6 months from the Effective Date." },
+        { "key": "program", "label": "Program", "description": "What the design partner program involves, e.g. monthly feedback sessions and early access to new features." },
+        { "key": "fees", "label": "Fees", "description": "What the partner pays, if anything, e.g. 'None.'" },
+        { "key": "governingLaw", "label": "Governing Law", "description": "The jurisdiction whose laws govern the agreement, e.g. Delaware." },
+        { "key": "chosenCourts", "label": "Chosen Courts", "description": "The courts that hear disputes, e.g. state or federal courts in Wilmington, Delaware." }
+      ]
+    },
+    {
+      "id": "partnership-agreement",
+      "name": "Partnership Agreement",
+      "shortName": "Partnership",
+      "description": "Two businesses work together, for example in a referral, reseller or co-marketing arrangement, each with its own obligations.",
+      "template": "Partnership-Agreement.md",
+      "standardTermsUrl": "https://commonpaper.com/standards/partnership-agreement/1.0",
+      "parties": ["Company", "Partner"],
+      "fields": [
+        { "key": "effectiveDate", "label": "Effective Date", "description": "When the agreement starts, as YYYY-MM-DD." },
+        { "key": "endDate", "label": "End Date", "description": "When the agreement ends, e.g. 1 year after the Effective Date." },
+        { "key": "obligations", "label": "Obligations", "description": "What each party does in the partnership, e.g. Partner refers customers; Company pays a referral fee." },
+        { "key": "territory", "label": "Territory", "description": "Where each party may use the other's brand, e.g. United States." },
+        { "key": "fees", "label": "Fees", "description": "What is paid between the parties, e.g. 10% of first-year revenue from referred customers." },
+        { "key": "paymentProcess", "label": "Payment Process", "description": "How fees are billed, e.g. invoiced quarterly." },
+        { "key": "paymentSchedule", "label": "Payment Schedule", "description": "When invoices must be paid, e.g. within 30 days." },
+        { "key": "brandGuidelines", "label": "Brand Guidelines", "description": "Rules for using each other's brand, or 'None.'" },
+        { "key": "additionalWarranties", "label": "Additional Warranties", "description": "Any extra warranties either party gives, or 'None.'" },
+        { "key": "generalCapAmount", "label": "General Cap Amount", "description": "The cap on each party's total liability, e.g. the fees paid in the 12 months before the claim." },
+        { "key": "increasedClaims", "label": "Increased Claims", "description": "Claims subject to the higher Increased Cap Amount, or 'None.'" },
+        { "key": "increasedCapAmount", "label": "Increased Cap Amount", "description": "The higher cap for Increased Claims, or 'Not applicable.'" },
+        { "key": "unlimitedClaims", "label": "Unlimited Claims", "description": "Claims with no liability cap, or 'None.'" },
+        { "key": "companyCoveredClaims", "label": "Company Covered Claims", "description": "Third-party claims the company indemnifies against." },
+        { "key": "partnerCoveredClaims", "label": "Partner Covered Claims", "description": "Third-party claims the partner indemnifies against." },
+        { "key": "dpa", "label": "DPA", "description": "Any data processing agreement between the parties, or 'None.'" },
+        { "key": "governingLaw", "label": "Governing Law", "description": "The jurisdiction whose laws govern the agreement, e.g. Delaware." },
+        { "key": "chosenCourts", "label": "Chosen Courts", "description": "The courts that hear disputes, e.g. state or federal courts in Wilmington, Delaware." }
+      ]
+    },
+    {
+      "id": "service-level-agreement",
+      "name": "Service Level Agreement",
+      "shortName": "SLA",
+      "description": "Adds uptime targets, support response times and service credits to a cloud service agreement.",
+      "template": "sla.md",
+      "standardTermsUrl": "https://commonpaper.com/standards/service-level-agreement/2.0",
+      "parties": ["Provider", "Customer"],
+      "fields": [
+        { "key": "agreement", "label": "Agreement", "description": "The cloud service agreement this SLA belongs to, e.g. the Cloud Service Agreement dated 2026-01-15." },
+        { "key": "effectiveDate", "label": "Effective Date", "description": "When the SLA starts, as YYYY-MM-DD." },
+        { "key": "targetUptime", "label": "Target Uptime", "description": "The monthly availability target, e.g. 99.9%." },
+        { "key": "scheduledDowntime", "label": "Scheduled Downtime", "description": "Planned maintenance that does not count as downtime, e.g. up to 4 hours a month with 48 hours' notice." },
+        { "key": "uptimeCredit", "label": "Uptime Credit", "description": "The credit when uptime falls below target, e.g. 10% of monthly fees." },
+        { "key": "targetResponseTime", "label": "Target Response Time", "description": "How fast the provider responds to support requests, e.g. 4 business hours." },
+        { "key": "supportChannel", "label": "Support Channel", "description": "Where support requests go, e.g. support@provider.com." },
+        { "key": "responseTimeCredit", "label": "Response Time Credit", "description": "The credit when response times are missed, e.g. 5% of monthly fees." }
+      ]
+    },
+    {
+      "id": "data-processing-agreement",
+      "name": "Data Processing Agreement",
+      "shortName": "DPA",
+      "description": "Sets how a provider processes personal data for a customer under data protection laws such as the GDPR.",
+      "template": "DPA.md",
+      "parties": ["Provider", "Customer"],
+      "fields": [
+        { "key": "agreement", "label": "Agreement", "description": "The main agreement this DPA belongs to, e.g. the Cloud Service Agreement dated 2026-01-15." },
+        { "key": "effectiveDate", "label": "Effective Date", "description": "When the DPA starts, as YYYY-MM-DD." },
+        { "key": "natureAndPurposeOfProcessing", "label": "Nature and Purpose of Processing", "description": "What the provider does with the personal data and why, e.g. hosting customer data to provide the service." },
+        { "key": "categoriesOfDataSubjects", "label": "Categories of Data Subjects", "description": "Whose data is processed, e.g. the customer's employees and end users." },
+        { "key": "categoriesOfPersonalData", "label": "Categories of Personal Data", "description": "What personal data is processed, e.g. names, email addresses, usage data." },
+        { "key": "specialCategoryData", "label": "Special Category Data", "description": "Any sensitive data (health, biometric, etc.), or 'None.'" },
+        { "key": "specialCategoryDataRestrictions", "label": "Special Category Data Restrictions or Safeguards", "description": "Extra safeguards for special category data, or 'Not applicable.'" },
+        { "key": "frequencyOfTransfer", "label": "Frequency of Transfer", "description": "How often data is transferred, e.g. continuous." },
+        { "key": "durationOfProcessing", "label": "Duration of Processing", "description": "How long processing lasts, e.g. for the term of the Agreement." },
+        { "key": "approvedSubprocessors", "label": "Approved Subprocessors", "description": "Subprocessors the customer approves, with their country and tasks, e.g. Amazon Web Services (USA, hosting)." },
+        { "key": "providerSecurityContact", "label": "Provider Security Contact", "description": "Where security and audit requests go, e.g. security@provider.com." },
+        { "key": "securityPolicy", "label": "Security Policy", "description": "The security standard the provider is audited against, e.g. SOC 2 Type II." },
+        { "key": "governingMemberState", "label": "Governing Member State", "description": "The EU member state whose law governs the EU standard contractual clauses, e.g. Ireland." }
+      ]
+    },
+    {
+      "id": "business-associate-agreement",
+      "name": "Business Associate Agreement",
+      "shortName": "BAA",
+      "description": "Sets HIPAA obligations for a provider that handles protected health information (PHI) for a company.",
+      "template": "BAA.md",
+      "standardTermsUrl": "https://commonpaper.com/standards/business-associate-agreement/1.0",
+      "parties": ["Provider", "Company"],
+      "fields": [
+        { "key": "agreement", "label": "Agreement", "description": "The main agreement this BAA belongs to, e.g. the Cloud Service Agreement dated 2026-01-15." },
+        { "key": "baaEffectiveDate", "label": "BAA Effective Date", "description": "When the BAA starts, as YYYY-MM-DD." },
+        { "key": "breachNotificationPeriod", "label": "Breach Notification Period", "description": "How soon the provider reports a breach of PHI, e.g. within 10 days of discovery." },
+        { "key": "limitations", "label": "Limitations", "description": "Limits on how the provider may use or disclose PHI, e.g. no offshore storage, or 'None.'" }
+      ]
+    },
+    {
+      "id": "ai-addendum",
+      "name": "AI Addendum",
+      "shortName": "AI Addendum",
+      "description": "Adds terms for AI services to an existing agreement: use of customer data, AI outputs and model training.",
+      "template": "AI-Addendum.md",
+      "standardTermsUrl": "https://commonpaper.com/standards/ai-addendum/1.0",
+      "parties": ["Provider", "Customer"],
+      "fields": [
+        { "key": "agreement", "label": "Agreement", "description": "The agreement this addendum supplements, e.g. the Cloud Service Agreement dated 2026-01-15." },
+        { "key": "effectiveDate", "label": "Effective Date", "description": "When the addendum starts, as YYYY-MM-DD." },
+        { "key": "trainingData", "label": "Training Data", "description": "Customer data the provider may use to train models, or 'None' if training is not allowed." },
+        { "key": "trainingPurposes", "label": "Training Purposes", "description": "What models may be trained for, or 'None' if training is not allowed." },
+        { "key": "trainingRestrictions", "label": "Training Restrictions", "description": "Limits on training, e.g. data must be de-identified, or 'None.'" },
+        { "key": "improvementRestrictions", "label": "Improvement Restrictions", "description": "Limits on using inputs and outputs to improve the AI system, or 'None.'" }
+      ]
+    }
+  ]
+}

@@ -13,16 +13,16 @@ The goal is to support all 11 document types via AI chat, with full user authent
 ## Current status
 
 So far the project has:
-- `templates/` and `catalog.json`: the Common Paper templates (PL-2).
-- `frontend/`: a Next.js Mutual NDA creator (PL-3). Since PL-5 the user chats with an AI assistant instead of filling in a form; the assistant fills in the fields, the user sees a live preview and downloads a PDF generated in the browser. Since PL-4 it is built as a static export. See `frontend/README.md`.
+- `templates/` and `catalog.json`: the Common Paper templates (PL-2). `templates/documents.json` (PL-6) lists the 11 documents the app drafts, with their party roles and key-term fields; the frontend (at build time) and the backend both read it.
+- `frontend/`: a Next.js legal agreement drafter (PL-3, PL-5, PL-6). The user chats with an AI assistant, which picks the document (or offers the closest supported one) and fills in its fields; the user can also pick the document from a dropdown. Every document gets a generated cover page (key terms and signature block) followed by its standard terms. The user sees a live preview and downloads a PDF generated in the browser. Since PL-4 it is built as a static export. See `frontend/README.md`.
 - `backend/`: a FastAPI uv project (PL-4) that serves the static frontend at `/` and the JSON API under `/api`. See `backend/README.md`.
   - SQLite database, dropped and recreated on every start, with `users` and `sessions` tables.
   - Endpoints: `GET /api/health`, `POST /api/auth/signup`, `/signin`, `/signout`, `GET /api/auth/me`, and `POST /api/chat` (PL-5).
-  - The chat is stateless: the browser sends the conversation and the current fields, and gets back the reply and updated fields. It is open to everyone (no sign-in UI yet).
+  - The chat is stateless: the browser sends the conversation, the chosen document and its fields, and gets back the reply, the document and the updated fields. It is open to everyone (no sign-in UI yet).
   - Sessions use an HttpOnly cookie (`prelegal_session`); only a SHA-256 hash of the token is stored. Passwords are hashed with Argon2 (pwdlib).
 - `Dockerfile`, `docker-compose.yml` and start/stop scripts in `scripts/` (PL-4).
 
-There is no sign-in UI or document persistence yet. Only the Mutual NDA is supported.
+There is no sign-in UI or document persistence yet. All 11 document types in the catalog are supported (the Mutual NDA cover page template is not used; its cover page is generated like the others).
 
 ## Development process
 
@@ -37,6 +37,8 @@ When instructed to build a feature:
 When writing code to make calls to LLMs, use your Cerebras skill to use LiteLLM via OpenRouter to the `openrouter/openai/gpt-oss-120b` model with Cerebras as the inference provider. You should use Structured Outputs so that you can interpret the results and populate fields in the legal document.
 
 The implementation is in `backend/app/services/chat.py`. Besides the skill's settings it sends `"allow_fallbacks": false` (otherwise OpenRouter quietly routes to other providers, whose output was much worse) and `max_tokens` (OpenRouter otherwise reserves credit for the model's 40,960-token default). Keep the structured output model free of unions: strict structured outputs reject `oneOf`.
+
+To add a document type, add its template to `templates/` and an entry to `templates/documents.json` (id, names, description, template, party roles, key-term fields). Fields with the same key in different documents must mean the same thing, because they carry over when the user switches document (a backend test checks the labels match).
 
 There is an OPENROUTER_API_KEY (and OPENROUTER_MODEL) in the .env file in the project root. `.env` is passed to the container through `docker-compose.yml`; `.env.example` lists the settings.
 
