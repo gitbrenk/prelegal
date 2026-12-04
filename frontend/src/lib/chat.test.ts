@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { jsonResponse, stubFetch } from "@/test/http";
+import { ApiError } from "./api";
 import {
-  ChatError,
   MAX_MESSAGE_LENGTH,
   MAX_MESSAGES,
   MAX_REQUEST_TEXT,
@@ -84,10 +84,10 @@ describe("sendChat", () => {
     ["the answer is malformed", jsonResponse({ reply: "Hi", fields: {} }), /unexpected answer/],
     ["a field is not text", jsonResponse({ reply: "Hi", documentId: null, fields: { a: 1 } }), /unexpected/],
     ["the network fails", new TypeError("Failed to fetch"), /Couldn’t reach/],
-  ])("throws a ChatError when %s", async (_, response, message) => {
+  ])("throws an ApiError when %s", async (_, response, message) => {
     stubFetch(response);
     const result = sendChat(messages, state);
-    await expect(result).rejects.toBeInstanceOf(ChatError);
+    await expect(result).rejects.toBeInstanceOf(ApiError);
     await expect(result).rejects.toThrow(message);
   });
 });

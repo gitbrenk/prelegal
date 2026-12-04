@@ -1,19 +1,27 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { useState } from "react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { GREETING, type ChatState } from "@/lib/chat";
+import { GREETING, type ChatMessage, type ChatState } from "@/lib/chat";
 import { jsonResponse } from "@/test/http";
 import { Chat } from "./Chat";
 
 const START: ChatState = { documentId: null, fields: {} };
 
+/** The chat, with its conversation kept the way the editor keeps it. */
+function Harness(props: { onChange: (state: ChatState) => void; onSessionEnded: () => void }) {
+  const [messages, setMessages] = useState<ChatMessage[]>([GREETING]);
+  return <Chat messages={messages} onMessagesChange={setMessages} state={START} {...props} />;
+}
+
 function setup(response: Response | Promise<Response>) {
   const fetchMock = vi.fn<typeof fetch>(() => Promise.resolve(response));
   vi.stubGlobal("fetch", fetchMock);
   const onChange = vi.fn<(state: ChatState) => void>();
-  render(<Chat state={START} onChange={onChange} />);
-  return { fetchMock, onChange, user: userEvent.setup() };
+  const onSessionEnded = vi.fn<() => void>();
+  render(<Harness onChange={onChange} onSessionEnded={onSessionEnded} />);
+  return { fetchMock, onChange, onSessionEnded, user: userEvent.setup() };
 }
 
 afterEach(() => {
@@ -68,6 +76,15 @@ describe("Chat", () => {
     );
     expect(screen.queryAllByText("Acme Inc", { selector: "p" })).toHaveLength(0);
     expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it("reports an ended session", async () => {
+    const { onSessionEnded, user } = setup(jsonResponse({ detail: "Not signed in" }, 401));
+
+    await user.type(screen.getByLabelText("Message"), "Hello{Enter}");
+
+    expect((await screen.findByRole("alert")).textContent).toMatch(/sign in again/);
+    expect(onSessionEnded).toHaveBeenCalled();
   });
 
   it("keeps a message typed while a failed request was pending", async () => {

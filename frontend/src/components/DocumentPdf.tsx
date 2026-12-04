@@ -1,4 +1,5 @@
 import { Document, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
+import { DRAFT_NOTICE } from "@/lib/disclaimer";
 import type { RenderedDocument } from "@/lib/document";
 import { isSectionTitle, type Clause, type Run, type RunStyle } from "@/lib/template";
 
@@ -30,6 +31,7 @@ const styles = StyleSheet.create({
   clause: { marginBottom: 6, lineHeight: LINE_HEIGHT },
   attribution: { fontSize: 8.5, color: "#666666", marginTop: 12 },
   pageNumber: { position: "absolute", bottom: 28, left: 0, right: 0, textAlign: "center", fontSize: 8.5, color: "#666666" },
+  draftNotice: { position: "absolute", bottom: 40, left: 0, right: 0, textAlign: "center", fontSize: 8, color: "#a16207" },
 });
 
 const RUN_STYLE: Record<RunStyle, (typeof styles)[keyof typeof styles] | undefined> = {
@@ -79,6 +81,9 @@ export function DocumentPdf({ doc }: { doc: RenderedDocument }) {
           render={({ pageNumber, totalPages }) => `Page ${pageNumber} of ${totalPages}`}
           fixed
         />
+        <Text style={styles.draftNotice} fixed>
+          {DRAFT_NOTICE}
+        </Text>
         <Text style={styles.title}>{doc.title}</Text>
         <Text style={styles.paragraph}>
           <Runs runs={doc.intro} />
@@ -125,6 +130,7 @@ export function DocumentPdf({ doc }: { doc: RenderedDocument }) {
         {doc.terms.map((clause, i) => (
           <ClauseBlock key={i} clause={clause} depth={0} />
         ))}
+        <Text style={styles.attribution}>{doc.disclaimer}</Text>
         <Text style={styles.attribution}>{doc.attribution}</Text>
       </Page>
     </Document>

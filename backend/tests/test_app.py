@@ -48,3 +48,19 @@ async def test_database_is_recreated_on_start(settings: Settings) -> None:
     async with LifespanManager(restarted):
         with Session(restarted.state.engine) as db:
             assert db.exec(select(User)).all() == []
+
+
+async def test_serves_frontend_pages_with_trailing_slash(
+    client: AsyncClient, static_dir: Path
+) -> None:
+    # The frontend is exported with trailingSlash, as login/index.html and so on.
+    (static_dir / "login").mkdir()
+    (static_dir / "login" / "index.html").write_text("<h1>Sign in</h1>")
+
+    page = await client.get("/login/")
+    redirect = await client.get("/login")
+
+    assert page.status_code == 200
+    assert "Sign in" in page.text
+    assert redirect.status_code in (301, 307)
+    assert redirect.headers["location"].endswith("/login/")

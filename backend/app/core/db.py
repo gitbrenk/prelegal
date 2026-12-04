@@ -9,6 +9,7 @@ from sqlalchemy import Engine, event
 from sqlmodel import Session, SQLModel, create_engine
 
 # Import the models so their tables are registered on SQLModel.metadata.
+from app.models import draft as _draft_models  # noqa: F401
 from app.models import user as _user_models  # noqa: F401
 
 

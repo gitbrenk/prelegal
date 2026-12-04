@@ -21,6 +21,21 @@ from app.services import chat as chat_service
 GREETING = {"role": "assistant", "content": "Hi! What do you need to draft?"}
 
 
+@pytest.fixture(autouse=True)
+async def _signed_in(signed_in: AsyncClient) -> None:
+    """The chat is for signed-in users: every test here signs in first."""
+
+
+async def test_requires_sign_in(client: AsyncClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    fake = install_llm(monkeypatch, "unused")
+    client.cookies.clear()
+
+    response = await client.post("/api/chat", json=request_body())
+
+    assert response.status_code == 401
+    assert fake.calls == []
+
+
 def request_body(
     text: str = "An NDA with Globex", document_id: str | None = None, **fields: str
 ) -> dict[str, Any]:
