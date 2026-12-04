@@ -5,7 +5,7 @@ Platform for drafting common legal documents
 
 ## Run it
 
-You need [Docker](https://docs.docker.com/get-started/get-docker/) installed and running. Copy `.env.example` to `.env` and fill in the values, then:
+You need [Docker](https://docs.docker.com/get-started/get-docker/) installed and running. Copy `.env.example` to `.env` and fill in the values (the AI chat needs `OPENROUTER_API_KEY`), then:
 
 ```bash
 # Mac
@@ -28,7 +28,7 @@ The app runs at http://localhost:8000 (if that port is taken, set `PRELEGAL_PORT
 ## Project layout
 
 - `templates/`: Common Paper legal agreement templates (CC BY 4.0), listed in `catalog.json`.
-- `frontend/`: the Next.js web app, built as a static export. It currently has the Mutual NDA creator. See [frontend/README.md](frontend/README.md).
-- `backend/`: the FastAPI app: API (health, sign up and sign in) and serving the frontend. See [backend/README.md](backend/README.md).
+- `frontend/`: the Next.js web app, built as a static export. It currently has the Mutual NDA creator, driven by an AI chat. See [frontend/README.md](frontend/README.md).
+- `backend/`: the FastAPI app: API (health, sign up and sign in, AI chat) and serving the frontend. See [backend/README.md](backend/README.md).
 - `scripts/`: start and stop scripts.
 - `Dockerfile`, `docker-compose.yml`: the container build.

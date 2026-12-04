@@ -8,15 +8,13 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 
-from app.core.config import Settings, get_settings
+from app.core.config import Settings, SettingsDep
 from app.core.db import DbSession
 from app.models.user import User
 from app.schemas.auth import SignInRequest, SignUpRequest, UserOut
 from app.services import auth as auth_service
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
-
-SettingsDep = Annotated[Settings, Depends(get_settings)]
 
 
 def _set_session_cookie(response: Response, token: str, settings: Settings) -> None:

@@ -21,7 +21,14 @@ def static_dir(tmp_path: Path) -> Path:
 
 @pytest.fixture
 def settings(tmp_path: Path, static_dir: Path) -> Settings:
-    return Settings(database_path=tmp_path / "db" / "test.db", static_dir=static_dir)
+    # _env_file=None: tests must not depend on, or use the API key in, the real .env.
+    return Settings(
+        _env_file=None,
+        database_path=tmp_path / "db" / "test.db",
+        static_dir=static_dir,
+        openrouter_api_key="test-key",
+        openrouter_model="openai/gpt-oss-120b",
+    )
 
 
 @pytest.fixture

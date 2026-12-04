@@ -10,8 +10,8 @@ export default function Home() {
         <p className="text-sm font-semibold tracking-wide text-zinc-500 uppercase">Prelegal</p>
         <h1 className="text-3xl font-bold text-zinc-900">Mutual NDA creator</h1>
         <p className="max-w-2xl text-zinc-600">
-          Enter the key details below. The agreement updates as you type, and you can download
-          the finished Mutual NDA as a PDF.
+          Chat with the assistant about your agreement. It asks for the key details and fills in
+          the Mutual NDA as you answer, and you can download the finished document as a PDF.
         </p>
       </header>
       <NdaCreator terms={terms} />
